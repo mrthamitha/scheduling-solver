@@ -1,20 +1,15 @@
 /**
- * routes/solve.js — HTTP layer එක
- * ==================================================================
- * මෙතන වැඩ දෙකක් වෙනවා:
- *   1) User ගේ input එක validate කරනවා (අපි විශ්වාස කරන්නේ නෑ!)
- *   2) Algorithm function එකට යවලා, result එක JSON විදිහට යවනවා
+ * HTTP routes for scheduling algorithms.
  *
- * ⚠️ client-side validation තිබ්බත්, server එකේ validation එක **අනිවාර්යයි**
- *    — ඕනෑම කෙනෙක් curl / Postman එකෙන් කෙලින්ම API එකට කතා කරන්න පුළුවන් නිසා.
- * ==================================================================
+ * Validates incoming input, runs the selected algorithm, and returns
+ * the result as JSON. Server-side validation is required even when
+ * the client also validates input.
  */
-
 import { Router } from 'express';
 import { runCpu, CPU_ALGOS } from '../algorithms/cpu.js';
 import { runDisk, DISK_ALGOS } from '../algorithms/disk.js';
 
-/** User ගේ වැරැද්දක් නම් status 400 — error handler එක ඒක බලලා යවනවා. */
+/** Marks invalid input with status 400 for the error handler. */
 class ValidationError extends Error {
   constructor(message) {
     super(message);
@@ -27,7 +22,7 @@ const router = Router();
 const MAX_CPU_PROCESSES = 12;
 const MAX_DISK_REQUESTS = 14;
 
-/* ── GET /api/algorithms — frontend dropdown එකට list එක ── */
+/* GET /api/algorithms — lists algorithms for the frontend. */
 router.get('/algorithms', (req, res) => {
   res.json({ cpu: CPU_ALGOS, disk: DISK_ALGOS });
 });
@@ -43,7 +38,7 @@ router.post('/solve', (req, res, next) => {
     if (body.type === 'disk') return res.json(solveDisk(body));
     throw new ValidationError('"type" must be either "cpu" or "disk".');
   } catch (err) {
-    next(err);   // -> error handler එක status එක බලලා JSON යවනවා
+        next(err); // Pass the error to the error handler.
   }
 });
 
@@ -105,8 +100,7 @@ function solveCpu(body) {
 
   const result = runCpu(algo.id, normalised, { quantum });
 
-  // 🎓 comparison එකත් server එකේම ගණනය කරනවා — frontend එකට algorithm code එකක්වත්
-  //    දැනගන්න ඕන නෑ. ඒකයි fullstack වල ලස්සන: business logic එක එක තැනක.
+    // Calculate algorithm comparisons on the server.
   const comparison = CPU_ALGOS.map((a) => {
     if (a.needsPriority && !hasPriorities) {
       return { id: a.id, name: a.short, applicable: false, reason: 'Needs priorities' };
@@ -124,7 +118,7 @@ function solveCpu(body) {
 
   return {
     ...result,
-    type: 'cpu',        // ⚠️ spread එකට පස්සේ! (නැත්නම් result එකේ key එකකින් overwrite වෙනවා)
+        type: 'cpu',        // Set after the spread to prevent it from being overwritten.
     algorithm: algo.id,
     algorithmName: algo.name,
     quantum,

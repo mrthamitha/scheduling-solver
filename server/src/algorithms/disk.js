@@ -1,8 +1,7 @@
-// algorithms/disk.js — disk scheduling (head movement) එකේ "brain" එක
+// Disk scheduling algorithms.
 //
-// 🎓 මූලික අදහස: හැම algorithm එකකුත් කරන්නේ එකම දෙයක් —
-//    "head එක යන cylinder අංක පිළිවෙලට" එකක් (visit list) හදනවා.
-//    ඊට පස්සේ ඒ list එකෙන් seek distance ටික ගණනය වෙනවා (හැම algorithm එකකටම පොදු!).
+// Each algorithm builds an ordered list of cylinder visits.
+// The common calculation then measures the distance between visits.
 //
 // OUTPUT: { algorithm, head, direction, maxCylinder, order, steps, total, average }
 
@@ -17,36 +16,35 @@ export const DISK_ALGOS = [
   { id: 'clook', name: 'C-LOOK — Circular LOOK', needsDirection: true },
 ];
 
-/* ── 1) Visit list builder ─────────────────────────────────────────────
- * Entries: { value, jump? }
- * jump = true කියන්නේ "return jump" එකක් — එතන නවතින්නේ නෑ, head එක
- * කෙළින්ම අනිත් පැත්තට යනවා (C-SCAN / C-LOOK වලට විතරයි).
+/*
+ * 1) Visit list builder
+ * Entries have the form { value, jump? }.
+ * A jump marks the return movement used by C-SCAN and C-LOOK.
  */
 function buildVisits(type, requests, head, direction, maxCylinder) {
   const entries = [];
   const add = (value, jump = false) => {
     const last = entries[entries.length - 1];
     if (last && last.value === value) {
-      if (jump) last.jump = true;   // එකම තැනට දෙපාරක් ආවොත් jump එක mark කරන්න
+      if (jump) last.jump = true; // Mark a repeated position as a jump.
       return;
     }
     entries.push({ value, jump });
   };
 
-  // හැම algorithm එකකටම වැදගත් කණ්ඩායම් 4ක්:
-  const lower = requests.filter((r) => r <= head).sort((a, b) => a - b);       // head එකට යටින්
-  const lowerDesc = [...lower].reverse();                                      // ලොකු එකේ ඉඳන් පහළට
-  const higher = requests.filter((r) => r > head).sort((a, b) => a - b);       // head එකට උඩින්
-  const higherDesc = [...higher].reverse();                                    // ලොකු එකේ ඉඳන් පහළට
+  // Divide requests by their position relative to the head.
+  const lower = requests.filter((r) => r <= head).sort((a, b) => a - b);
+  const lowerDesc = [...lower].reverse();
+  const higher = requests.filter((r) => r > head).sort((a, b) => a - b);
+  const higherDesc = [...higher].reverse();
 
   switch (type) {
-    // ① FCFS — ආපු පිළිවෙලටම
+    // FCFS: visit requests in their original order.
     case 'fcfs':
       requests.forEach((r) => add(r));
       break;
 
-    // ② SSTF — හැම පියවරකදීම "දැන් තියෙන තැනට ළඟම එකා"
-    //    ⚠️ අනතුර: දුර තියෙන එකා කවදාවත් නොගියොත් (starvation)
+    // SSTF: select the closest pending request at each step.
     case 'sstf': {
       let current = head;
       const pending = [...requests];
@@ -58,35 +56,35 @@ function buildVisits(type, requests, head, direction, maxCylinder) {
       break;
     }
 
-    // ③ SCAN (elevator) — එක පැත්තකට ගිහින්, අන්තිමට (0 හෝ 199) ගිහින්, ආපහු හැරෙනවා
+    // SCAN: move to the disk edge, then reverse direction.
     case 'scan':
       if (direction === 'right') {
         higher.forEach((v) => add(v));
-        add(maxCylinder);                    // disk එකේ අන්තිමට (199)
+        add(maxCylinder);
         lowerDesc.forEach((v) => add(v));
       } else {
         lowerDesc.forEach((v) => add(v));
-        add(0);                              // disk එකේ මුලට
+        add(0);
         higher.forEach((v) => add(v));
       }
       break;
 
-    // ④ C-SCAN — එක පැත්තකට විතරයි සේවා කරන්නේ, ඉතිරිය අන්තිමට 0 ට පනිනවා
+    // C-SCAN: move to an edge, jump to the other edge, and continue.
     case 'cscan':
       if (direction === 'right') {
         higher.forEach((v) => add(v));
         add(maxCylinder);
-        add(0, true);                        // 🚀 jump!
+        add(0, true);
         lower.forEach((v) => add(v));
       } else {
         lowerDesc.forEach((v) => add(v));
         add(0);
-        add(maxCylinder, true);              // 🚀 jump!
+        add(maxCylinder, true);
         higherDesc.forEach((v) => add(v));
       }
       break;
 
-    // ⑤ LOOK — SCAN වගේ, ඒත් අන්තිමට *අන්තිම request* එකට විතරයි යන්නේ
+    // LOOK: reverse at the last request instead of the disk edge.
     case 'look':
       if (direction === 'right') {
         higher.forEach((v) => add(v));
@@ -97,15 +95,15 @@ function buildVisits(type, requests, head, direction, maxCylinder) {
       }
       break;
 
-    // ⑥ C-LOOK — අන්තිම request එකේ ඉඳන් පළවෙනි request එකට පනිනවා
+       // C-LOOK: jump between the outermost requests.
     case 'clook':
       if (direction === 'right') {
         higher.forEach((v) => add(v));
-        if (lower.length) lower.forEach((v, i) => add(v, i === 0));       // පළවෙනි එකට 🚀
+        if (lower.length) lower.forEach((v, i) => add(v, i === 0));
         else if (higher.length) add(higher[0], true);
       } else {
         lowerDesc.forEach((v) => add(v));
-        if (higher.length) higherDesc.forEach((v, i) => add(v, i === 0)); // පළවෙනි එකට 🚀
+        if (higher.length) higherDesc.forEach((v, i) => add(v, i === 0));
         else if (lower.length) add(lowerDesc[0], true);
       }
       break;
@@ -117,16 +115,18 @@ function buildVisits(type, requests, head, direction, maxCylinder) {
   return entries;
 }
 
-/* ── 2) පිවිසුම් දොර ─────────────────────────────────────────────────── */
-// requests = [98, 183, 37, ...] · head = දැන් ඉන්න cylinder එක
-// options  = { direction: 'left' | 'right', maxCylinder: 199 }
+/*
+ * 2) Disk solver entry point
+ * requests: cylinder positions; head: current head position.
+ * options: { direction: 'left' | 'right', maxCylinder: 199 }
+ */
 export function runDisk(type, requests, head, options = {}) {
   const direction = options.direction === 'left' ? 'left' : 'right';
   const maxCylinder = options.maxCylinder ?? 199;
 
   const entries = buildVisits(type, requests, head, direction, maxCylinder);
 
-  // 🎓 මේ පියවර හැම algorithm එකකටම පොදුයි — visit list එකේ ඉඳන් දුර ගණනය විතරයි
+  // Calculate movement distances from the visit list.
   const steps = [];
   let current = head;
   let cumulative = 0;
@@ -145,7 +145,7 @@ export function runDisk(type, requests, head, options = {}) {
   }
 
   return {
-    algorithm: type,          // ⚠️ `type` කියලා නම දැම්මොත් route එකේ `type:'disk'` overwrite වෙනවා!
+    algorithm: type, // Keep the algorithm ID separate from the route's type.
     head,
     direction,
     maxCylinder,

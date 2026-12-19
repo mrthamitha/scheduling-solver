@@ -1,5 +1,5 @@
-// api.js — backend එකට කතා කරන එකම තැන
-// (පස්සේ deploy කරද්දී VITE_API_URL එකෙන් වෙන URL එකක් දෙන්න පුළුවන්)
+// API requests to the backend.
+// Set VITE_API_URL to use a different backend URL when deploying.
 const BASE = import.meta.env.VITE_API_URL ?? '';
 
 async function request(path, options) {
@@ -25,7 +25,7 @@ export const solve = (body) =>
 export const saveSolution = (payload) =>
   request('/api/solutions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' }, // ← headers එක මෙතනම දානවා
+        headers: { 'Content-Type': 'application/json' }, // Send the payload as JSON
     body: JSON.stringify(payload),
   });
   export const getSolution = (id) => request(`/api/solutions/${id}`);

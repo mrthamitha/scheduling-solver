@@ -1,4 +1,4 @@
-/** "0 1 2 3" වගේ text එකක් number array එකකට හරවනවා. */
+/** Convert text such as "0 1 2 3" into an array of numbers. */
 export function parseNumbers(text) {
   const parts = String(text).trim().split(/[\s,]+/).filter(Boolean);
   return parts.map((part) => {
@@ -8,7 +8,7 @@ export function parseNumbers(text) {
   });
 }
 
-/** Process එකකට ලස්සන color එකක් — හැම එකකටම වෙනස්. */
+/** Assign a distinct color to each process. */
 export const PALETTE = [
   '#2563eb', '#f59e0b', '#10b981', '#8b5cf6',
   '#ef4444', '#0891b2', '#db2777', '#65a30d',

@@ -1,20 +1,13 @@
 /**
- * server.js — දේශීයව (local) server එක ධාවනය කරන තැන.
- * ==================================================================
- * Express app එක හදන code එක ඔක්කොම app.js එකේ තියෙනවා.
- * මෙතන කරන්නේ ඒක import කරලා, port එකක් උඩ listen කරන එක විතරයි.
+ * Local server entry point.
  *
- * ධාවනය කරන්න:
- *   npm start        (root එකෙන් — production build + server)
- *
- * Vercel එකේදී මේක ධාවනය වෙන්නේ නෑ —
- * එතන api/index.js එකට කෙලින්ම app.js එක import වෙනවා.
- * ==================================================================
+ * Imports the Express app and starts listening on a port.
+ * On Vercel, api/index.js imports the app instead.
  */
 
 import app from './app.js';
 
-const port = process.env.PORT ?? 4000; // hosting services PORT එක දෙනවා
+const port = process.env.PORT ?? 4000; // Use the provided port, or default to 4000.
 app.listen(port, () => {
   console.log(`✅ API listening on http://localhost:${port}`);
   console.log(`   try: http://localhost:${port}/api/health`);

@@ -1,4 +1,4 @@
-// scratch-api.js — API එක test කරන්න (server එක වෙනම terminal එකක run වෙන්න ඕන)
+// Test the API; the server must be running separately.
 const BASE = process.env.API_URL ?? 'http://localhost:4000';
 
 const post = async (body) => {
@@ -51,7 +51,7 @@ console.log('   Total:', disk.data.total, '| Average:', disk.data.average);
 console.log('   comparison:');
 for (const c of disk.data.comparison) console.log(`     ${c.name.padEnd(8)} total ${String(c.total).padStart(4)}`);
 
-// ⑥ Validation — වැරදි input එකක්
+// ⑥ Validation — invalid input
 const bad = await post({ type: 'cpu', algorithm: 'sjf', processes: [] });
 console.log('\n⑥ Bad input (empty processes) → HTTP', bad.status);
 console.log('   error:', bad.data.error);

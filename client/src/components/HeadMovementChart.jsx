@@ -1,11 +1,11 @@
 /**
- * Disk head movement chart — 90° කරපු version (textbook style).
+ * Disk head movement chart in textbook style.
  *
- *   x = cylinder  (0 → maxCylinder, වමේ ඉඳන් දකුණට)
- *   y = service order (උඩ ඉඳන් පහළට — හැම පියවරක්ම එක පේළියක්)
+ *   x = cylinder (0 to maxCylinder, left to right)
+ *   y = service order (top to bottom, one row per step)
  *
- * රතු dashed කැබැල්ල = jump එක (C-SCAN / C-LOOK වල return jump).
- * rowH එක වෙනස් කරලා උස පාලනය කරන්න පුළුවන් (පැතලි/උස).
+ * A red dashed line marks a return jump in C-SCAN or C-LOOK.
+ * Adjust rowH to control the vertical spacing between steps.
  */
 export default function HeadMovementChart({ steps, head, maxCylinder }) {
   if (!steps?.length) return null;
@@ -14,19 +14,21 @@ export default function HeadMovementChart({ steps, head, maxCylinder }) {
   const rows = positions.length;
 
   const W = 780;
-  const padL = 34;   // වම් පැත්තේ step අංක වලට
+  const padL = 34;   // Space for step numbers on the left
   const padR = 30;
-  const padT = 36;   // උඩ තියෙන cylinder axis එකට
+  const padT = 36;   // Space for the cylinder axis at the top
   const padB = 28;
-  const rowH = 30;   // ← පැතලි කරන්න මේක අඩු කරන්න / උස කරන්න වැඩි කරන්න
+  const rowH = 30;   // Vertical spacing between steps
   const H = padT + (rows - 1) * rowH + padB;
 
   const x = (v) => padL + (v / maxCylinder) * (W - padL - padR);
   const y = (i) => padT + i * rowH;
 
-  // cylinder axis ticks: 0 · ¼ · ½ · ¾ · max
+  // Cylinder axis ticks: 0, one quarter, half, three quarters, max
   const step = maxCylinder / 4;
-  const ticks = [0, 1, 2, 3, 4].map((i) => (i === 4 ? maxCylinder : Math.round(i * step)));
+  const ticks = [0, 1, 2, 3, 4].map((i) =>
+    i === 4 ? maxCylinder : Math.round(i * step)
+  );
 
   return (
     <svg
@@ -36,66 +38,93 @@ export default function HeadMovementChart({ steps, head, maxCylinder }) {
       aria-label="Disk head movement"
       style={{ width: '100%' }}
     >
-      {/* ── උඩ cylinder axis එක ── */}
+      {/* Cylinder axis at the top */}
       {ticks.map((v) => (
         <g key={`t${v}`}>
-          <line x1={x(v)} x2={x(v)} y1={padT - 14} y2={padT - 8} stroke="#9ca3af" />
-          <text x={x(v)} y={padT - 20} fill="#6b7280" fontSize="11" textAnchor="middle">{v}</text>
+          <line
+            x1={x(v)}
+            x2={x(v)}
+            y1={padT - 14}
+            y2={padT - 8}
+            stroke="#9ca3af"
+          />
+          <text
+            x={x(v)}
+            y={padT - 20}
+            fill="#6b7280"
+            fontSize="11"
+            textAnchor="middle"
+          >
+            {v}
+          </text>
         </g>
       ))}
-      
 
-      {/* ── හැම පේළියකටම ලා නිල් gridline එකක් ── */}
+      {/* Horizontal grid lines for each step */}
       {positions.map((v, i) => (
         <line
           key={`g${i}`}
-          x1={padL} x2={W - padR} y1={y(i)} y2={y(i)}
+          x1={padL}
+          x2={W - padR}
+          y1={y(i)}
+          y2={y(i)}
           stroke={i === 0 ? '#cbd5e1' : '#e8ecf1'}
           strokeWidth={i === 0 ? 1 : 0.7}
         />
       ))}
 
-      {/* ── වම් පැත්තේ step අංක (head / 1 / 2 …) ── */}
+      {/* Step labels on the left: head, 1, 2, and so on */}
       {positions.map((v, i) => (
-        <text key={`s${i}`} x={padL - 8} y={y(i) + 4} fill="#6b7280" fontSize="10" textAnchor="end">
+        <text
+          key={`s${i}`}
+          x={padL - 8}
+          y={y(i) + 4}
+          fill="#6b7280"
+          fontSize="10"
+          textAnchor="end"
+        >
           {i === 0 ? 'head' : i}
         </text>
       ))}
 
-      {/* ── ගමන් කරන ඉරි (segments) ── */}
+      {/* Movement segments */}
       {steps.map((s, i) => (
         <line
           key={`l${i}`}
-          x1={x(positions[i])} y1={y(i)}
-          x2={x(s.to)} y2={y(i + 1)}
+          x1={x(positions[i])}
+          y1={y(i)}
+          x2={x(s.to)}
+          y2={y(i + 1)}
           stroke={s.jump ? '#dc2626' : '#2563eb'}
           strokeWidth={s.jump ? 2 : 2.5}
           strokeDasharray={s.jump ? '6 4' : undefined}
         />
       ))}
 
-      {/* ── නවතින තැන් (points) + cylinder අංක ── */}
+      {/* Points and cylinder labels */}
       {positions.map((v, i) => (
         <g key={`p${i}`}>
           <circle
-            cx={x(v)} cy={y(i)} r={i === 0 ? 5 : 4}
+            cx={x(v)}
+            cy={y(i)}
+            r={i === 0 ? 5 : 4}
             fill={i === 0 ? '#1f2937' : '#ffffff'}
             stroke={i === 0 ? '#1f2937' : '#2563eb'}
             strokeWidth="2"
           />
           {i > 0 && (
             <text
-  x={x(v) + 8}
-  y={y(i) + 4}
-  fill="#1f2937"
-  fontSize="10"
-  stroke="#ffffff"
-  strokeWidth="3"
-  strokeLinejoin="round"
-  paintOrder="stroke"
->
-  {v}
-</text>
+              x={x(v) + 8}
+              y={y(i) + 4}
+              fill="#1f2937"
+              fontSize="10"
+              stroke="#ffffff"
+              strokeWidth="3"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+            >
+              {v}
+            </text>
           )}
         </g>
       ))}

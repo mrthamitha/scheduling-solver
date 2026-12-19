@@ -37,6 +37,6 @@ for (const [label, res] of [
   console.log(label.padEnd(16), String(res.total).padStart(4), '  ', res.average);
 }
 
-console.log('\n──── jump flag එකේ රහස ────');
+console.log('\n──── JUMP FLAG ────');
 const cs = runDisk('cscan', CLASSIC, HEAD);
 cs.steps.filter((s) => s.jump).forEach((s) => console.log(`  🚀 JUMP: ${s.from} → ${s.to}  (distance ${s.distance})`));

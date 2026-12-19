@@ -1,15 +1,10 @@
-// algorithms/cpu.js — app එකේ "brain" එක
+// CPU scheduling algorithms.
 //
-// 🎓 ලොකු පාඩම: FCFS හැරුණු කොට අනිත් හැම algorithm එකක්ම engine දෙකෙන් එකක්.
-//    වෙනස තියෙන්නේ "කවුද දිනන්නේ?" කියන score function එකේ විතරයි:
-//
-//      nonPreemptiveEngine:  SJF (score = -bt) · Priority-NP (score = -pr) · (HRRN — ඊළඟට)
-//      preemptiveEngine:     SRTF (score = -remaining) · Priority-P (score = -pr)
-//
-//    score වැඩි එකා දිනනවා. ඒ නිසා "කුඩා අගය හොඳ" නම් minus (-) එකක් දාන්න ඕන.
-
+// SJF, non-preemptive priority, and HRRN use the non-preemptive engine.
+// SRTF and preemptive priority use the preemptive engine.
+// The engines select the ready process with the highest score.
 const round = (v) => Math.round(v * 100) / 100;
-/* ── 0) Algorithm list (frontend dropdown එකට + validation වලට) ── */
+/* 0) Algorithm list for the frontend dropdown and validation */
 export const CPU_ALGOS = [
   {
     id: 'fcfs', name: 'First Come First Serve (FCFS)', short: 'FCFS',
@@ -81,8 +76,8 @@ function fcfs(work) {
   return { gantt };
 }
 
-/* ── 3) Non-preemptive engine 🆕 (SJF + Priority-NP හවුලේ) ── */
-// හැම පියවරකදීම: ready queue එකේ ඉහළම score එක තියෙන එකා තෝරලා, ඉවර වෙනකම් run කරනවා.
+/* 3) Non-preemptive engine */
+// Select the ready process with the highest score and run it to completion.
 function nonPreemptive(work, score) {
   const gantt = [];
   let t = 0;
@@ -98,7 +93,7 @@ function nonPreemptive(work, score) {
       continue;
     }
 
-    // score වැඩි එකා මුලට. Tie නම්: කලින් ආපු එක → ඊටත් tie නම් පළවෙනි එක.
+       // Sort by score, then arrival time, then original input order.
     ready.sort((a, b) => score(b, t) - score(a, t) || a.at - b.at || a.i - b.i);
     const p = ready[0];
 
@@ -112,8 +107,8 @@ function nonPreemptive(work, score) {
   return { gantt };
 }
 
-/* ── 4) Preemptive engine 🆕 (SRTF + Priority-P හවුලේ) ────── */
-// හැම event එකකදීම (arrival එකක් හෝ ඉවරවීමක්) ආයෙත් තෝරනවා → preemption automatic.
+/* 4) Preemptive engine */
+// Select again at each arrival or completion event.
 function preemptive(work, score) {
   const gantt = [];
   let t = 0;
@@ -141,10 +136,10 @@ function preemptive(work, score) {
 
     if (!p.started) {
       p.started = true;
-      p.start = t;              // response time — පළවෙනි වතාව විතරයි
+            p.start = t;              // Record the first start time for response time.
     }
 
-    // ඊළඟ event එක එනකම් විතරයි run කරන්න පුළුවන්
+        // Run until completion or the next arrival.
     const future = unfinished.filter((q) => q.at > t).map((q) => q.at);
     const nextArrival = future.length ? Math.min(...future) : Infinity;
     let run = Math.min(p.remaining, nextArrival - t);
@@ -216,7 +211,7 @@ function roundRobin(work, quantum) {
   return { gantt };
 }
 
-/* ── 6) Table + metrics (හැම algorithm එකකටම පොදු) ─────────── */
+/* 6) Build the process table and metrics for all algorithms */
 function finalise(gantt, work) {
   const result = work.map((p) => {
     const turnaround = p.completion - p.at;
@@ -257,7 +252,7 @@ function finalise(gantt, work) {
   };
 }
 
-/* ── 7) පිවිසුම් දොර ─────────────────────────────────────── */
+/* 7) CPU solver entry point */
 export function runCpu(type, processes, options = {}) {
   const work = makeWork(processes);
   const quantum = Number(options.quantum ?? 2);
@@ -269,8 +264,7 @@ export function runCpu(type, processes, options = {}) {
   else if (type === 'srtf') out = preemptive(work, (p) => -p.remaining);
   else if (type === 'priority-p') out = preemptive(work, (p) => -p.pr);
   else if (type === 'priority-p') out = preemptive(work, (p) => -p.pr);
-  // 🆕 HRRN — score එකට minus ඕන නෑ! ලොකු ratio එකම හොඳ.
-  // කල් ඉන්න එකාගේ ratio එක ටික ටික උස්සන නිසා starve වෙන්නේ නෑ (aging auto).
+   // HRRN selects the process with the highest response ratio.
   else if (type === 'hrrn') out = nonPreemptive(work, (p, t) => (t - p.at + p.bt) / p.bt);
   else if (type === 'rr') out = roundRobin(work, quantum >= 1 ? quantum : 2);
   else if (type === 'rr') out = roundRobin(work, quantum >= 1 ? quantum : 2);

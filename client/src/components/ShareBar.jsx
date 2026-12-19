@@ -1,14 +1,8 @@
 /**
  * components/ShareBar.jsx
- * ==================================================================
- * "Save & share" කොටස — fullstack එකේ ලස්සනම feature එක.
  *
- *   1) User "Save & share" ඔබනවා
- *   2) App එක POST /api/solutions කරනවා (input + result)
- *   3) Server එක කෙටි id එකක් දෙනවා (උදා: 9f3c1a7b)
- *   4) අපි /s/9f3c1a7b link එක හදලා copy කරන්න දෙනවා
- *   5) ඒ link එකට ගිය ඕන කෙනෙකුට ඒ solution එක ආයෙත් පෙන්නනවා
- * ==================================================================
+ * Saves the input and result through POST /api/solutions.
+ * The returned ID is used to create a link that can be copied.
  */
 
 import { useEffect, useState } from 'react';
@@ -20,12 +14,12 @@ export default function ShareBar({ lastInput, result }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
 
-  // අලුත් solve එකක් කරාම පරණ link එක අදාළ නෑ — ඒ නිසා අයින් කරනවා
+    // Clear the previous share link when the input or result changes.
   useEffect(() => {
     setShareId(null);
   }, [lastInput, result]);
 
-  // result එකක් නැත්නම් ShareBar එක පේන්නේම නෑ
+    // Hide the share bar when there is no result.
   if (!result) return null;
 
   const shareLink = shareId ? `${window.location.origin}/s/${shareId}` : '';
@@ -47,9 +41,9 @@ export default function ShareBar({ lastInput, result }) {
     try {
       await navigator.clipboard.writeText(shareLink);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000); // තත්පර 2කට පස්සේ නැවත "Copy"
+            setTimeout(() => setCopied(false), 2000); // Reset the copy message after 2 seconds
     } catch {
-      setCopied(false); // clipboard අවසර නැත්නම් link එක input එකේ තියෙනවා
+            setCopied(false); // The link remains in the input if copying fails
     }
   }
 

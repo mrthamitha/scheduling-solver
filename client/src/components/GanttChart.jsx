@@ -1,15 +1,14 @@
 import { formatNumber } from '../utils.js';
 
 /**
- * CPU Gantt timeline එක.
- * හැම කෑල්ලකම පළල = ඒකේ කාලය (flexGrow එකෙන්) — ඒ නිසා 5 unit block එකක්
- * 2 unit block එකකට වඩා 2.5 ගුණයක් පළලයි. Chart එක scale වෙනවා!
+ * CPU Gantt timeline.
+ * Each block uses flexGrow based on its duration.
  */
 export default function GanttChart({ gantt, colorMap }) {
   if (!gantt?.length) return null;
   const end = gantt[gantt.length - 1].end;
 
-  // Process එකකට කෑලි කීයක්ද? (SRTF/RR වල එකකට කෑලි කිහිපයක් තියෙන්න පුළුවන්)
+    // Group execution blocks by process; SRTF and RR may have multiple blocks per process.
   const rows = [];
   for (const b of gantt) {
     if (b.idle) continue;

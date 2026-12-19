@@ -1,12 +1,6 @@
 /**
- * tests/algorithms.test.js
- * ==================================================================
- * ධාවනය කරන්න:  npm test
- *
- * මේක තමයි "test-driven" වැඩ කරන ආකාරයේ පළවෙනි පාඩම:
- * අපි මුලින්ම "හරි උත්තරය මොකක්ද" කියලා ලියනවා (textbook උදාහරණ වලින්),
- * ඊට පස්සේ code එක ලියලා ඒ උත්තරය එනකම් හදනවා.
- * ==================================================================
+ * Tests for CPU and disk scheduling algorithms.
+ * Run from the project root with: npm test
  */
 
 import { test } from 'node:test';
@@ -15,7 +9,7 @@ import assert from 'node:assert/strict';
 import { runCpu } from '../src/algorithms/cpu.js';
 import { runDisk } from '../src/algorithms/disk.js';
 
-/* ── කෙටි උපකාරක ────────────────────────────────────────── */
+/* Test helpers */
 const ganttString = (gantt) =>
   gantt.map((s) => `${s.idle ? 'Idle' : s.pid}:${s.start}-${s.end}`).join(' ');
 
@@ -93,7 +87,7 @@ test('Priority (preemptive) — a higher priority arrival preempts', () => {
 
 test('Priority (non-preemptive) — runs to completion', () => {
   const r = runCpu('priority-np', P([[0, 4, 2], [1, 3, 1], [2, 7, 4], [3, 2, 3]]));
-  // P1 දැනටමත් දුවනවා (priority 2) — P2 (priority 1) ඉහළම වුනත් බලා ඉන්න ඕන.
+    // P2 has higher priority, but must wait for P1 to finish.
   assert.equal(ganttString(r.gantt), 'P1:0-4 P2:4-7 P4:7-9 P3:9-16');
 });
 

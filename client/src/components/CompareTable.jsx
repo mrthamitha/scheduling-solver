@@ -1,8 +1,8 @@
 import { formatNumber } from '../utils.js';
 
 /**
- * එකම input එකට හැම algorithm එකකුත් run කරලා, හොඳම අගය highlight කරනවා.
- * (මේ data එක එන්නේ server එකෙන් — frontend එක algorithm කිසිවක් දන්නේ නෑ!)
+ * Display algorithm comparisons for the same input.
+ * The server provides the data; the table highlights the best values.
  */
 const CPU_COLS = [
   ['avgWaiting', 'Avg waiting', 'min'],
@@ -21,7 +21,7 @@ export default function CompareTable({ comparison, mode }) {
   if (!comparison?.length) return null;
   const cols = mode === 'cpu' ? CPU_COLS : DISK_COLS;
 
-  // හැම column එකකටම හොඳම අගය කුමක්ද? (highlight කරන්න)
+    // Find the best value in each column for highlighting.
   const best = {};
   for (const [key, , direction] of cols) {
     const values = comparison

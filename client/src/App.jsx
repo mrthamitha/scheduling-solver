@@ -19,8 +19,8 @@ export default function App() {
   const [direction, setDirection] = useState('right');
 
   const [result, setResult] = useState(null);
-  const [lastInput, setLastInput] = useState(null);  // share කරන්න ඕන input එක
-const [shareId, setShareId] = useState(null);      // save කරාට පස්සේ ලැබෙන id එක
+  const [lastInput, setLastInput] = useState(null); // Input used for sharing
+  const [shareId, setShareId] = useState(null); // ID returned after saving
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -73,7 +73,7 @@ const [shareId, setShareId] = useState(null);      // save කරාට පස�
     try {
       const body = mode === 'cpu' ? buildCpuBody() : buildDiskBody();
       setResult(await solve(body));
-      setLastInput(body); // share කරද්දී පාවිච්චි කරන්න
+            setLastInput(body); // Keep the solved input for sharing
     } catch (err) {
       setError(err.message);
     } finally {
