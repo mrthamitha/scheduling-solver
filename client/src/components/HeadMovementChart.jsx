@@ -39,25 +39,25 @@ export default function HeadMovementChart({ steps, head, maxCylinder }) {
       {/* ── උඩ cylinder axis එක ── */}
       {ticks.map((v) => (
         <g key={`t${v}`}>
-          <line x1={x(v)} x2={x(v)} y1={padT - 14} y2={padT - 8} stroke="#4a5a7d" />
-          <text x={x(v)} y={padT - 20} fill="#93a1bd" fontSize="11" textAnchor="middle">{v}</text>
+          <line x1={x(v)} x2={x(v)} y1={padT - 14} y2={padT - 8} stroke="#9ca3af" />
+          <text x={x(v)} y={padT - 20} fill="#6b7280" fontSize="11" textAnchor="middle">{v}</text>
         </g>
       ))}
-      <text x={W - padR} y={padT - 20} fill="#93a1bd" fontSize="11" textAnchor="end">cylinder</text>
+      
 
       {/* ── හැම පේළියකටම ලා නිල් gridline එකක් ── */}
       {positions.map((v, i) => (
         <line
           key={`g${i}`}
           x1={padL} x2={W - padR} y1={y(i)} y2={y(i)}
-          stroke={i === 0 ? '#33436b' : '#1c2740'}
+          stroke={i === 0 ? '#cbd5e1' : '#e8ecf1'}
           strokeWidth={i === 0 ? 1 : 0.7}
         />
       ))}
 
       {/* ── වම් පැත්තේ step අංක (head / 1 / 2 …) ── */}
       {positions.map((v, i) => (
-        <text key={`s${i}`} x={padL - 8} y={y(i) + 4} fill="#93a1bd" fontSize="10" textAnchor="end">
+        <text key={`s${i}`} x={padL - 8} y={y(i) + 4} fill="#6b7280" fontSize="10" textAnchor="end">
           {i === 0 ? 'head' : i}
         </text>
       ))}
@@ -68,7 +68,7 @@ export default function HeadMovementChart({ steps, head, maxCylinder }) {
           key={`l${i}`}
           x1={x(positions[i])} y1={y(i)}
           x2={x(s.to)} y2={y(i + 1)}
-          stroke={s.jump ? '#ff6b6b' : '#4c8dff'}
+          stroke={s.jump ? '#dc2626' : '#2563eb'}
           strokeWidth={s.jump ? 2 : 2.5}
           strokeDasharray={s.jump ? '6 4' : undefined}
         />
@@ -79,17 +79,28 @@ export default function HeadMovementChart({ steps, head, maxCylinder }) {
         <g key={`p${i}`}>
           <circle
             cx={x(v)} cy={y(i)} r={i === 0 ? 5 : 4}
-            fill={i === 0 ? '#e6ecf7' : '#131c31'}
-            stroke={i === 0 ? '#e6ecf7' : '#4c8dff'}
+            fill={i === 0 ? '#1f2937' : '#ffffff'}
+            stroke={i === 0 ? '#1f2937' : '#2563eb'}
             strokeWidth="2"
           />
           {i > 0 && (
-            <text x={x(v) + 8} y={y(i) + 4} fill="#93a1bd" fontSize="10">{v}</text>
+            <text
+  x={x(v) + 8}
+  y={y(i) + 4}
+  fill="#1f2937"
+  fontSize="10"
+  stroke="#ffffff"
+  strokeWidth="3"
+  strokeLinejoin="round"
+  paintOrder="stroke"
+>
+  {v}
+</text>
           )}
         </g>
       ))}
 
-      <text x={padL} y={H - 8} fill="#93a1bd" fontSize="11">
+      <text x={padL} y={H - 8} fill="#6b7280" fontSize="11">
         head {head} · cylinders left to right · service order top to bottom
       </text>
     </svg>

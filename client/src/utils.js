@@ -10,8 +10,9 @@ export function parseNumbers(text) {
 
 /** Process එකකට ලස්සන color එකක් — හැම එකකටම වෙනස්. */
 export const PALETTE = [
-  '#4c8dff', '#2dd4bf', '#f59e0b', '#a78bfa', '#f472b6',
-  '#34d399', '#60a5fa', '#fb923c', '#38bdf8', '#c084fc',
+  '#2563eb', '#f59e0b', '#10b981', '#8b5cf6',
+  '#ef4444', '#0891b2', '#db2777', '#65a30d',
+  '#7c3aed', '#0ea5e9', '#f97316', '#14b8a6',
 ];
 
 export function buildColorMap(pids) {

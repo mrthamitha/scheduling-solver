@@ -96,6 +96,11 @@ const [shareId, setShareId] = useState(null);      // save කරාට පස�
       </div>
 
       <form className="card" onSubmit={onSubmit}>
+        <h2 className="section-heading">
+          <span className="section-number">1</span>
+          Inputs
+        </h2>
+
         <label htmlFor="algo">Algorithm</label>
         <select id="algo" value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
           {list.map((a) => (
@@ -160,7 +165,7 @@ const [shareId, setShareId] = useState(null);      // save කරාට පස�
         {error && <p className="error">⚠️ {error}</p>}
       </form>
 
-            <Results result={result} />
+            <Results result={result} input={lastInput} />
             <ShareBar lastInput={lastInput} result={result} />
     </div>
   );
